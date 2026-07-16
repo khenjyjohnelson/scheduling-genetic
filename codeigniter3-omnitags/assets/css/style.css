@@ -1,0 +1,820 @@
+/* =============================================================
+   OMNITAGS — Design Tokens
+   ============================================================= */
+:root {
+  /* Typography */
+  --omni-font-xs:   0.6875rem;
+  --omni-font-sm:   0.75rem;
+  --omni-font-base: 0.875rem;
+
+  /* Step colors — contrasting palette */
+  --step1-bg:       #e8f4fd;
+  --step1-border:   #2980b9;
+  --step1-accent:   #2980b9;
+  --step1-badge-bg: #2980b9;
+
+  --step2-bg:       #fef9e7;
+  --step2-border:   #e67e22;
+  --step2-accent:   #e67e22;
+  --step2-badge-bg: #e67e22;
+
+  --step3-bg:       #eafaf1;
+  --step3-border:   #27ae60;
+  --step3-accent:   #27ae60;
+  --step3-badge-bg: #27ae60;
+
+  /* Sidebar */
+  --sidebar-bg:       #1a1a2e;
+  --sidebar-hover:    #16213e;
+  --sidebar-active:   #0f3460;
+  --sidebar-text:     #c8d6e5;
+  --sidebar-icon:     #74b9ff;
+  --sidebar-section:  #636e72;
+  --sidebar-width:    240px;
+
+  /* Admin footer */
+  --footer-admin-bg:  #1a1a2e;
+  --footer-admin-text:#c8d6e5;
+  --footer-admin-link:#74b9ff;
+}
+
+/* =============================================================
+   EXISTING STYLES (unchanged below)
+   ============================================================= */
+
+
+@font-face {
+	font-family: Poppy;
+	src: url(../font/Poppins-Medium.ttf);
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+html,
+body {
+	font-family: Poppy;
+	height: 100%;
+}
+
+#konten {
+	min-height: 100%;
+}
+
+.konten {
+	margin-top: 100px;
+}
+
+div.logpage {
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+	background-color: white;
+	margin-top: 40px;
+	margin-bottom: 20px;
+}
+
+.img-fluid {
+	width: 100%;
+	height: 300px;
+	object-fit: cover;
+}
+
+.input-group {
+	margin: 20px 0;
+}
+
+.btn.login {
+	margin-top: 20px;
+	width: 48%;
+}
+
+.tabel_e2 {
+	margin-bottom: 40px;
+}
+
+.pengaturan {
+	width: 90%;
+}
+
+#notif {
+	height: 50px;
+}
+
+hr {
+	margin-top: -2px;
+}
+
+.card.radio {
+	margin: 10px;
+	padding: 10px;
+	border: 1px solid #ccc;
+	text-align: center;
+}
+
+.form-check {
+	margin-bottom: 0px;
+}
+
+.checkbox-option {
+	/* Adjust this selector to target your specific checkbox class */
+	width: 30px; /* Adjust width as desired */
+	height: 30px; /* Adjust height as desired */
+}
+
+.toast {
+	position: absolute;
+	top: 80;
+	right: 15;
+	z-index: 1000;
+}
+
+.container-fluid.bg-light.border {
+	bottom: 0;
+	margin-top: 20px;
+}
+
+.checkpass {
+	font-size: 12px;
+}
+
+/* The message box is shown when the user clicks on the password field */
+#message {
+	display: none;
+	background: #f1f1f1;
+	color: #000;
+	position: relative;
+	padding: 20px;
+	margin-top: 10px;
+}
+
+/* Add a green text color and a checkmark when the requirements are right */
+.valid {
+	color: green;
+}
+
+.valid:before {
+	position: relative;
+	left: -3px;
+	content: "✔";
+}
+
+/* Add a red text color and an "x" when the requirements are wrong */
+.invalid {
+	color: red;
+}
+
+.invalid:before {
+	position: relative;
+	left: -3px;
+	content: "✖";
+}
+
+.truncate {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.list-group-item:hover,
+.list-group-item:focus {
+	color: #16181b;
+	text-decoration: none;
+	background-color: #e9ecef;
+}
+
+.list-group-item.active,
+.list-group-item:active {
+	color: #fff;
+	text-decoration: none;
+	background-color: #007bff;
+}
+
+.list-group-item.disabled,
+.list-group-item:disabled {
+	color: #adb5bd;
+	pointer-events: none;
+	background-color: transparent;
+}
+
+.small {
+	font-size: 11px;
+}
+
+/* Define styles for the responsive image */
+.responsive-image {
+	display: block; /* Ensure the image behaves as a block element */
+	max-width: 100%; /* Limit image width to its container */
+	height: auto; /* Maintain image aspect ratio */
+	margin: 0 auto; /* Center the image horizontally */
+}
+
+/* Media query for screens smaller than 768px (typical mobile devices) */
+@media (max-width: 768px) {
+	.responsive-image {
+		width: 100%; /* Make image width 100% on mobile devices */
+	}
+}
+
+/* Media query for screens larger than 768px (desktop screens) */
+@media (min-width: 769px) {
+	.responsive-image {
+		width: 50%; /* Keep image width at 50% on desktop screens */
+	}
+}
+
+li.sidebar-item:nth-child(5) {
+	width: 100%;
+	position: absolute;
+	bottom: 7.5vh;
+}
+
+a.sidebar-link.logout {
+	border: 1px solid #686868;
+	border-radius: 10px;
+}
+
+#pagination-controls {
+	margin-top: 20px;
+	text-align: center;
+}
+
+.dekor {
+	position: relative; /* Allows overlay to be positioned relative to this container */
+    display: inline-block; /* Adjust as necessary for your layout */
+}
+
+.dekor img {
+    display: block; /* Ensure the image behaves as a block element */
+}
+
+.dekor img.archived {
+	filter: brightness(70%);
+}
+
+.overlay {
+    position: absolute;
+    top: 50%;   /* Position at the vertical center */
+    left: 50%;  /* Position at the horizontal center */
+    transform: translate(-50%, -50%); /* Offset by 50% of its own dimensions to perfectly center */
+    color: rgba(255, 255, 255, 0.8); /* Slight transparency for the icon */
+    font-size: 3rem; /* Adjust size as needed */
+    pointer-events: none; /* Ensure clicks pass through the overlay */
+}
+
+/* input[type='date'] {
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+  }
+  
+  input[type='date'],
+  input[type='date']:focus {
+	border: none;
+	box-shadow: none;
+  }
+  
+  input[type='date']::-webkit-calendar-picker-indicator {
+	opacity: 0;
+  }
+  
+  input[type='date']::placeholder {
+	display: none;
+  } */
+
+
+/* =============================================================
+   PANDUAN PENGGUNAAN — Dashboard Tutorial Panels
+   Sesuai sketch: panel luar per langkah, 4 sub-kartu berjajar
+   dengan panah horizontal di Langkah 1; panel penuh di Langkah 2 & 3
+   ============================================================= */
+
+/* Judul utama */
+.panduan-main-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #2d3436;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 2px solid #dfe6e9;
+  padding-bottom: 8px;
+}
+
+/* Panel luar (kotak besar per langkah) */
+.panduan-step-panel {
+  border: 2px solid #ccc;
+  border-radius: 12px;
+  padding: 20px 24px 20px;
+  position: relative;
+  background: #fff;
+}
+
+/* Warna border per langkah */
+.panduan-step-1 { border-color: #2980b9; background: #f7fbff; }
+.panduan-step-2 { border-color: #e67e22; background: #fffbf5; }
+.panduan-step-3 { border-color: #27ae60; background: #f7fdf9; }
+
+/* Label "Langkah X" di pojok kiri atas (seperti sketch) */
+.panduan-step-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 3px 12px 3px 10px;
+  border-radius: 6px;
+  color: #fff;
+  margin-bottom: 18px;
+}
+
+.panduan-step-hint {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.85);
+}
+
+.tag-1 { background-color: #2980b9; }
+.tag-2 { background-color: #e67e22; }
+.tag-3 { background-color: #27ae60; }
+
+/* ---- Sub-kartu dalam Langkah 1 ---- */
+/* Baris berisi: kartu – panah – kartu – panah – kartu – panah – kartu */
+.panduan-substeps {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.panduan-substep-card {
+  flex: 1;
+  background: #fff;
+  border: 1.5px solid #bee3f8;
+  border-radius: 10px;
+  padding: 14px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: left;
+  text-align: left;
+  transition: box-shadow 0.18s, transform 0.18s;
+  min-width: 0;
+}
+
+/* .panduan-substep-card:hover {
+  box-shadow: 0 6px 18px rgba(41,128,185,0.18);
+  transform: translateY(-2px);
+} */
+
+/* Panah antara sub-kartu */
+.panduan-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  color: #2980b9;
+  font-size: 1.1rem;
+  animation: pulse-arrow 1.6s ease infinite;
+}
+
+/* @keyframes pulse-arrow {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  50%       { transform: translateX(4px); opacity: 0.55; }
+} */
+
+/* Nomor sub-kartu (1a, 1b …) */
+.substep-num {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #7f8c8d;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+/* Ikon sub-kartu */
+.substep-icon {
+  font-size: 1.4rem;
+  color: #2980b9;
+  margin-bottom: 6px;
+}
+
+/* Judul & deskripsi sub-kartu */
+.substep-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #2d3436;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.substep-desc {
+  font-size: 0.75rem;
+  color: #636e72;
+  flex-grow: 1;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.substep-count {
+  font-size: 1rem;
+  color: #2d3436;
+  margin-bottom: 6px;
+}
+
+/* Tombol sub-kartu */
+.substep-btn {
+  font-size: 0.75rem;
+  padding: 4px 12px;
+  background-color: #2980b9;
+  color: #fff;
+  border-radius: 6px;
+  border: none;
+  transition: background 0.2s;
+}
+.substep-btn:hover { background-color: #1f6fa0; color: #fff; }
+
+/* ---- Panel penuh (Langkah 2 & 3) ---- */
+.panduan-fullstep-body {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.fullstep-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.panduan-step-2 .fullstep-icon { color: #e67e22; }
+.panduan-step-3 .fullstep-icon { color: #27ae60; }
+
+.fullstep-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.fullstep-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #2d3436;
+  margin-bottom: 4px;
+}
+
+.fullstep-desc {
+  font-size: 0.82rem;
+  color: #636e72;
+  line-height: 1.5;
+}
+
+.fullstep-action {
+  flex-shrink: 0;
+  text-align: right;
+}
+
+/* Tombol full-step */
+.fullstep-btn {
+  font-size: 0.82rem;
+  padding: 7px 18px;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.panduan-step-2 .fullstep-btn { background: #e67e22; }
+.panduan-step-2 .fullstep-btn:hover { background: #c0600f; color: #fff; }
+
+.panduan-step-3 .fullstep-btn { background: #27ae60; }
+.panduan-step-3 .fullstep-btn:hover { background: #1e8449; color: #fff; }
+
+/* ---- Konektor vertikal antar panel ---- */
+.panduan-step-connector {
+  text-align: center;
+  color: #b2bec3;
+  font-size: 1rem;
+  animation: bounce-down 1.4s ease infinite;
+  line-height: 1;
+}
+
+@keyframes bounce-down {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(5px); }
+}
+
+/* Responsive: di layar kecil, sub-kartu tersusun vertikal */
+@media (max-width: 768px) {
+  .panduan-substeps {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .panduan-arrow {
+    width: auto;
+    font-size: 0.9rem;
+    transform: rotate(90deg);
+    padding: 4px 0;
+    animation: none;
+  }
+  .panduan-fullstep-body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .fullstep-action { text-align: left; }
+}
+
+
+/* =============================================================
+   ADMIN FOOTER - PREMIUM UNIVERSITY STYLE (UVERS)
+   ============================================================= */
+
+.omni-admin-footer {
+  background-color: #1a1a2e;
+  color: #ffffff;
+  position: relative;
+  width: 100%;
+  margin-top: 50px;
+}
+
+.footer-logo-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.footer-desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #a0a0b8 !important;
+}
+
+.footer-links a {
+  color: #a0a0b8;
+  text-decoration: none;
+  transition: color 0.2s, padding-left 0.2s;
+  font-size: 0.95rem;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+  padding-left: 5px;
+}
+
+.footer-icon {
+  width: 20px;
+  color: #3498db;
+}
+
+.sosmed-icon {
+  color: #a0a0b8;
+  font-size: 1.2rem;
+  transition: transform 0.2s, color 0.2s;
+}
+
+.sosmed-icon:hover {
+  color: #3498db;
+  transform: translateY(-3px);
+}
+
+.footer-copyright {
+  background-color: #121221;
+}
+
+@media (max-width: 991px) {
+  .footer-brand-section { text-align: center; margin-bottom: 30px; }
+  .footer-links, .footer-contact { text-align: center; }
+  .footer-logo-container { margin: 0 auto 15px !important; }
+}
+
+/* =============================================================
+   ADMIN DATA VIEWS - DEFAULT TABLE
+   ============================================================= */
+
+/* Default visibility: Show table, Hide card */
+.data-view#card-view {
+  display: none !important;
+}
+
+.data-view#table-view {
+  display: block !important;
+}
+
+/* Handle active states when toggled via JS */
+.data-view.active#card-view {
+  display: block !important;
+}
+
+.data-view.active#table-view {
+  display: block !important;
+}
+
+.data-view:not(.active)#card-view {
+  display: none !important;
+}
+
+.data-view:not(.active)#table-view {
+  display: none !important;
+}
+
+
+/* =============================================================
+   NAVBAR — Warna sama dengan admin footer (#1a1a2e)
+   ============================================================= */
+
+nav.navbar.bg-dark {
+  background-color: var(--footer-admin-bg) !important; /* #1a1a2e */
+  border-bottom: 2px solid var(--sidebar-active);       /* #0f3460 — garis bawah tipis */
+}
+
+/* Pastikan teks brand & link tetap putih */
+nav.navbar.bg-dark .navbar-brand,
+nav.navbar.bg-dark .nav-link,
+nav.navbar.bg-dark .navbar-text {
+  color: #fff !important;
+}
+
+nav.navbar.bg-dark .nav-link:hover {
+  color: var(--sidebar-icon) !important; /* #74b9ff */
+}
+
+/* Toggler icon di mobile */
+nav.navbar.bg-dark .navbar-toggler {
+  border-color: rgba(255,255,255,0.3);
+}
+nav.navbar.bg-dark .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+/* Logo image — white rounded rectangle background (navbar) */
+nav.navbar.bg-dark .navbar-brand img {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 4px 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+
+/* Logo image — white rounded rectangle background (admin footer) */
+.omni-footer-brand img.footer-logo {
+  background-color: #ffffff;
+  border-radius: 6px;
+  padding: 3px 6px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+
+/* =============================================================
+   MONOCHROME / DARK CARD FIX
+   Memperbaiki keterbacaan kartu dark & tabel pada tema monokrom
+   ============================================================= */
+
+/* Kartu dark (bg-dark) — pastikan teks putih terbaca */
+.card.bg-dark,
+.card.text-light.bg-dark {
+  background-color: #1a1a2e !important;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.card.bg-dark .card-body,
+.card.text-light.bg-dark .card-body {
+  color: #e0e0e0;
+}
+
+.card.bg-dark .card-body h6,
+.card.bg-dark .card-body .card-title {
+  color: #fff;
+}
+
+.card.bg-dark .card-body p,
+.card.bg-dark .card-body small {
+  color: #c8d6e5 !important;
+}
+
+/* Tabel: thead dan baris aktif tetap kontras */
+.table thead.thead-light th {
+  background-color: #f0f3f7;
+  color: #2d3436;
+  border-bottom: 2px solid #dfe6e9;
+}
+
+.table-active, td.table-active, th.table-active {
+  background-color: #e8ecf0 !important;
+  color: #2d3436 !important;
+}
+
+/* Badge dan label */
+.badge.badge-danger { background-color: #d63031; }
+.badge.badge-pill   { font-size: 0.72rem; }
+
+
+/* =============================================================
+   SIDEBAR — Monochrome & Active State Fix
+   ============================================================= */
+
+.omni-sidebar {
+  background: var(--sidebar-bg);
+  width: var(--sidebar-width);
+  min-height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  padding: 20px 0 80px;
+  display: flex;
+  flex-direction: column;
+  z-index: 1030;
+  box-shadow: 2px 0 16px rgba(0,0,0,0.3);
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  padding: 12px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  margin-bottom: 8px;
+}
+
+.sidebar-brand-text {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.sidebar-divider {
+  border-color: rgba(255,255,255,0.07);
+  margin: 6px 0;
+}
+
+.sidebar-section-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sidebar-section);
+  padding: 6px 20px 4px;
+}
+
+/* Sidebar link */
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 9px 20px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  font-size: 0.875rem;
+  border-left: 3px solid transparent;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+
+.sidebar-link:hover {
+  background: var(--sidebar-hover);
+  color: #fff;
+  text-decoration: none;
+  border-left-color: var(--sidebar-icon);
+}
+
+.sidebar-link.active {
+  background: var(--sidebar-active);
+  color: #fff;
+  border-left-color: #74b9ff;
+  font-weight: 600;
+}
+
+.sidebar-icon {
+  width: 18px;
+  margin-right: 10px;
+  color: var(--sidebar-icon);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.sidebar-link.active .sidebar-icon {
+  color: #fff;
+}
+
+/* Collapsible sub-menu */
+.sidebar-collapse-toggle .sidebar-chevron {
+  transition: transform 0.25s;
+  font-size: 0.7rem;
+  color: var(--sidebar-section);
+}
+
+.sidebar-collapse-toggle[aria-expanded="true"] .sidebar-chevron {
+  transform: rotate(90deg);
+}
+
+.sidebar-sub {
+  background: rgba(0,0,0,0.15);
+  padding: 4px 0 4px 14px;
+}
+
+.sidebar-sub .sidebar-link {
+  font-size: 0.8375rem;
+  padding: 7px 12px 7px 16px;
+  color: #a0adb8;
+}
+
+.sidebar-sub .sidebar-link:hover,
+.sidebar-sub .sidebar-link.active {
+  color: #fff;
+  background: rgba(116,185,255,0.08);
+}

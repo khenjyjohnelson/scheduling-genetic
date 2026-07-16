@@ -1,0 +1,227 @@
+<?php
+defined('BASEPATH') or exit('No direct script access allowed');
+
+// Generates a card header with a title, subtitle, and a close button
+if (!function_exists('card_header')) {
+    function card_header($title, $subtitle)
+    {
+        $truncated = truncateText($title, 18);
+        $subtitle = xss_clean($subtitle);
+        
+        return <<<HTML
+        <div class="card-header">
+            <h5 class="card-title">{$truncated} {$subtitle}</h5>
+
+            <button class="close" data-dismiss="card">
+            <span>&times;</span>
+            </button>
+        </div>
+        HTML;
+    }
+}
+
+// Generates a card title with a tooltip
+if (!function_exists('card_title')) {
+    function card_title($title)
+    {
+        $truncated = truncateText($title, 30);
+        
+        return <<<HTML
+        <p class="card-text" style="font-size: 18px;"
+        data-toggle="tooltip" data-placement="left" title="{$title}">
+            {$truncated}
+        </p>
+        HTML;
+    }
+}
+
+// Generates a card text with a tooltip
+if (!function_exists('card_text')) {
+    function card_text($title)
+    {
+        $truncated = truncateText($title, 23);
+        
+        return <<<HTML
+        <span class="card-text" style="font-size: 16px;"
+        data-toggle="tooltip" data-placement="left" title="{$title}">
+            {$truncated}
+        </span>
+        HTML;
+    }
+}
+
+// Generates a card text with a tooltip
+if (!function_exists('card_paragraph')) {
+    function card_paragraph($title, $length)
+    {
+        $truncated = truncateText($title, $length);
+        
+        return <<<HTML
+        <span class="card-text" style="font-size: 16px;"
+        data-toggle="tooltip" data-placement="left" title="{$title}">
+            {$truncated}
+        </span>
+        HTML;
+    }
+}
+
+if (!function_exists('card_tutorial')) {
+    function card_tutorial($size)
+    {
+        return <<<HTML
+        <div class="{$size} mt-2">
+            <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Tutorial</h5>
+                <p class="card-text">Tutorial</p>
+
+                
+            </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100 border-0 bg-light">
+                <div class="card-body">
+                    <p class="text-muted mb-1" style="font-size:0.7rem;">1a</p>
+                    <h6 class="card-title mb-1" style="font-size:0.875rem;">tabel_e8_alias</h6>
+                    <p class="text-muted mb-3" style="font-size:0.8125rem;">Semester yang akan dijadwalkan.</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">0 data</small>
+                    <a href="?" class="btn btn-dark btn-sm">Buka</a>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+        
+        HTML;
+    }
+}
+
+// Generates a card content with a field alias and value
+if (!function_exists('card_content')) {
+    function card_content($size, $field, $value)
+    {
+        // Get CodeIgniter instance
+        $CI =& get_instance();
+        // Fetch the view variables
+        $data = $CI->load->get_vars();
+        
+        $alias  = card_text($data[$field . '_alias']);
+
+        return <<<HTML
+        <div style="width: {$size}; display: inline-block;">{$alias}</div>
+        <div style="display: inline-block;">: {$value}</div><br>
+        HTML;
+    }
+}
+
+// Generates a regular card with a title, detail, actions, theme, size, and table
+if (!function_exists('card_regular')) {
+    function card_regular($counter, $id, $title, $detail, $actions, $theme, $size, $table)
+    {
+        $title = card_title($title);
+        $card_id = 'card-' . $counter;
+        
+        return <<<HTML
+        <div id="{$card_id}" class="{$size} mt-2">
+            <div class="card shadow-sm {$theme}">
+            <div class="card-body">
+                {$title}
+                <p class="card-text">{$detail}</p>
+
+                {$actions}
+            </div>
+            </div>
+        </div>
+        HTML;
+    }
+}
+
+// Generates a card with a file/image and a title, detail, actions, theme, size, table, and picture
+if (!function_exists('card_file')) {
+    function card_file($counter, $id, $title, $detail, $actions, $theme, $size, $table, $picture)
+    {
+        // Get CodeIgniter instance
+        $CI =& get_instance();
+        // Fetch the view variables
+        $data = $CI->load->get_vars();
+        $truncated = truncateText($title, 18);
+
+        $card_id = 'card-' . $counter;
+        
+        return <<<HTML
+        <div id="{$card_id}" class="{$size} mt-2">
+            <div class="card shadow-sm {$theme}">
+            <img src="img/{$table}/{$picture}" class="card-img-top img-fluid" style="max-height: 150px" alt="...">
+            <div class="card-body">
+                <p class="card-text" style="font-size: 18px;"
+                data-toggle="tooltip" data-placement="left" title="{$title}">
+                    {$truncated}
+                </p>
+                <p class="card-text">{$detail}</p>
+
+                {$actions}
+            </div>
+            </div>
+        </div>
+        HTML;
+    }
+}
+
+// Generates a card for an event with a title, detail, actions, table, picture, and theme
+if (!function_exists('card_event')) {
+    function card_event($id, $title, $detail, $actions, $table, $picture, $theme)
+    {
+        // Get CodeIgniter instance
+        $CI =& get_instance();
+        // Fetch the view variables
+        $data = $CI->load->get_vars();
+        
+        return <<<HTML
+        <div id="card-{$id}" class="col-md-4 mt-2">
+            <div class="card shadow-sm text-white {$theme}">
+            <img src="img/{$table}/{$picture}" class="card-img-top img-fluid" style="max-height: 150px" alt="...">
+            <div class="card-body">
+                <p class="card-text" style="font-size: 18px;"
+                data-toggle="tooltip" data-placement="left" title="{$title}">
+                    {$title}
+                </p>
+                <p class="card-text">{$detail}</p>
+
+                {$actions}
+            </div>
+            </div>
+        </div>
+        HTML;
+    }
+}
+
+// Generates a card to display a count with a title, controller, theme, and count
+if (!function_exists('card_count')) {
+    function card_count($title, $controller, $theme, $count)
+    {
+        // Get CodeIgniter instance
+        $CI =& get_instance();
+        // Fetch the view variables
+        $data = $CI->load->get_vars();
+
+        $url = site_url($data[$controller] . '/admin');
+        $detail = 'Detail >>';
+        
+        return <<<HTML
+        <div class="col-md-3 mt-2">
+            <div class="card shadow-sm {$theme}">
+            <div class="card-body">
+                <h5 class="card-title">
+                    {$title}
+                </h5>
+                <p class="card-text" style="font-size: 32px;">
+                    {$count}
+                </p>
+                <a class="text-light" href="{$url}">{$detail}</a>
+            </div>
+            </div>
+        </div>
+        HTML;
+    }
+}

@@ -26,23 +26,23 @@ Thumbs.db
 # CodeIgniter 3
 # ----------------------------------------------------------------------
 # Cache
-application/cache/*
-!application/cache/index.html
-!application/cache/.htaccess
+**/application/cache/*
+!**/application/cache/index.html
+!**/application/cache/.htaccess
 
 # Logs
-application/logs/*
-!application/logs/index.html
+**/application/logs/*
+!**/application/logs/index.html
 
 # Environment configurations (if any local overrides)
-application/config/development/
-application/config/testing/
+**/application/config/development/
+**/application/config/testing/
 
 # User Guide build files
-user_guide_src/build/*
-user_guide_src/cilexer/build/*
-user_guide_src/cilexer/dist/*
-user_guide_src/cilexer/cilexer.egg-info/*
+**/user_guide_src/build/*
+**/user_guide_src/cilexer/build/*
+**/user_guide_src/cilexer/dist/*
+**/user_guide_src/cilexer/cilexer.egg-info/*
 
 # ----------------------------------------------------------------------
 # PHP / Composer
