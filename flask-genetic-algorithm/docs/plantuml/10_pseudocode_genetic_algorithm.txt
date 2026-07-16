@@ -1,0 +1,39 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ActivityBackgroundColor #FFF2CC
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ArrowColor #A80036
+skinparam BorderColor #A80036
+skinparam DefaultFontColor #000000
+skinparam roundcorner 5
+skinparam shadowing true
+skinparam linetype ortho
+
+title Alur Kerja Algoritma Genetika (Versi Sederhana)
+
+start
+:<b>1. Input Data</b>\n(Ambil data Dosen, Ruang, dan Kelas);
+
+:<b>2. Buat Jadwal Acak (Populasi Awal)</b>\nMesin membuat banyak kemungkinan jadwal secara acak;
+
+repeat
+  :<b>3. Evaluasi Jadwal (Nilai Fitness)</b>\nSistem menilai jadwal mana yang paling sedikit bentroknya;
+  
+  if (Apakah ada jadwal yang sempurna / tanpa bentrok?) then (Tidak Ada)
+    
+    :<b>4. Seleksi (Pilih yang Terbaik)</b>\nAmbil beberapa jadwal dengan nilai tertinggi (paling rapi);
+    
+    :<b>5. Perkawinan Silang (Crossover)</b>\nGabungkan potongan-potongan jadwal terbaik\nuntuk mencari kombinasi baru;
+    
+    :<b>6. Mutasi (Perubahan Acak)</b>\nGeser beberapa kelas secara acak\nuntuk mencoba menemukan celah kosong;
+    
+    :<b>7. Hasilkan Generasi Baru</b>\nJadwal-jadwal baru ini akan dievaluasi ulang;
+    
+  else (Ya, Ketemu yang Sempurna!)
+    break
+  endif
+repeat while (Ulangi terus sampai ketemu jadwal terbaik)
+
+:<b>8. Tampilkan Hasil</b>\nSimpan jadwal terbaik ke dalam database;
+stop
+@enduml

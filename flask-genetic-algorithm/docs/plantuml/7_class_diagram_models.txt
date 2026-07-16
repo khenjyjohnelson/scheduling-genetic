@@ -1,0 +1,68 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #A80036
+skinparam BorderColor #A80036
+skinparam DefaultFontColor #000000
+skinparam ComponentBackgroundColor #FFF2CC
+skinparam NodeBackgroundColor #E2E2F0
+skinparam DatabaseBackgroundColor #FFF2CC
+skinparam UsecaseBackgroundColor #FFF2CC
+skinparam ClassBackgroundColor #FFF2CC
+skinparam ActivityBackgroundColor #FFF2CC
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam StateBackgroundColor #FFF2CC
+skinparam EntityBackgroundColor #FFF2CC
+skinparam ParticipantBackgroundColor #FFF2CC
+skinparam ActorBackgroundColor #FFF2CC
+skinparam roundcorner 5
+skinparam shadowing true
+skinparam linetype ortho
+
+class Semester {
+  +id : int
+  +name : string
+  +year : int
+  +term : string
+  +is_active : boolean
+}
+
+class Course {
+  +id : int
+  +code : string
+  +name : string
+  +sks : int
+}
+
+class Lecturer {
+  +id : int
+  +code : string
+  +name : string
+}
+
+class Room {
+  +id : int
+  +code : string
+  +capacity : int
+}
+
+class CourseOffering {
+  +id : int
+  +section : string
+  +enrolled_students : int
+}
+
+class ScheduledClass {
+  +id : int
+  +day_of_week : int
+  +start_allocation : int
+  +end_allocation : int
+  +is_locked : boolean
+}
+
+Semester "1" *-- "*" CourseOffering : contains
+Semester "1" *-- "*" ScheduledClass : contains
+Course "1" o-- "*" CourseOffering : mapped to
+Lecturer "1" o-- "*" CourseOffering : taught by
+CourseOffering "1" *-- "1" ScheduledClass : scheduled as
+Room "1" o-- "*" ScheduledClass : allocated in
+@enduml

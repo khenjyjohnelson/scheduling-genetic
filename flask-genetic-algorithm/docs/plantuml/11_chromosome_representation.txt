@@ -1,0 +1,59 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ObjectBackgroundColor #FFF2CC
+skinparam ArrowColor #A80036
+skinparam BorderColor #A80036
+skinparam DefaultFontColor #000000
+skinparam roundcorner 5
+skinparam shadowing true
+skinparam linetype ortho
+
+title Representasi Kromosom dan Gen
+
+object "Kromosom (1 Jadwal Alternatif)" as Chromosome {
+    Terdiri dari banyak Gen
+    (Mewakili seluruh kelas yang dibuka)
+}
+
+object "Gen 1 (Kelas Mata Kuliah A)" as Gene1 {
+    **Informasi Tetap (Data):**
+    Dosen = Dosen 1
+    Mata Kuliah = Pemrograman
+    Kapasitas = 40 Mahasiswa
+    ==
+    **Informasi Acak (Hasil GA):**
+    Ruang = R101 (Kapasitas 50)
+    Hari = Senin
+    Slot Waktu = Sesi 1
+}
+
+object "Gen 2 (Kelas Mata Kuliah B)" as Gene2 {
+    **Informasi Tetap (Data):**
+    Dosen = Dosen 2
+    Mata Kuliah = Basis Data
+    Tipe = Butuh Lab
+    ==
+    **Informasi Acak (Hasil GA):**
+    Ruang = Lab Komputer
+    Hari = Selasa
+    Slot Waktu = Sesi 2
+}
+
+object "Gen N (Kelas Mata Kuliah N)" as GeneN {
+    ...
+    ...
+    ==
+    ...
+    ...
+}
+
+Chromosome *-- Gene1 : Memiliki
+Chromosome *-- Gene2 : Memiliki
+Chromosome *-- GeneN : Memiliki
+
+note bottom of Chromosome
+  Algoritma Genetika akan mengacak bagian
+  "Informasi Acak (Hasil GA)" pada setiap Gen
+  untuk mencari kombinasi terbaik tanpa bentrok.
+end note
+@enduml

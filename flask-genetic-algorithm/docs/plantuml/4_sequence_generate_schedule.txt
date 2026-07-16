@@ -1,0 +1,40 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #A80036
+skinparam BorderColor #A80036
+skinparam DefaultFontColor #000000
+skinparam ParticipantBackgroundColor #FFF2CC
+skinparam ActorBackgroundColor #FFF2CC
+skinparam roundcorner 5
+skinparam shadowing true
+
+autonumber
+
+actor Admin
+participant "Web Browser" as UI <<View>>
+participant "Flask API" as Controller <<Controller>>
+participant "Genetic Algorithm" as GA <<Service>>
+database "MySQL" as DB <<Database>>
+
+Admin -> UI: Click "Generate Schedule"
+activate UI
+UI -> Controller: POST /api/schedule/preview
+activate Controller
+
+Controller -> DB: Load Course Offerings
+activate DB
+DB --> Controller: Return Offerings Data
+deactivate DB
+
+Controller -> GA: run_scheduling_ga()
+activate GA
+GA --> Controller: Return Best Chromosome
+deactivate GA
+
+Controller -> Controller: analyze_conflicts()
+
+Controller --> UI: Response JSON (Schedule & Conflicts)
+deactivate Controller
+UI --> Admin: Render Timetable UI
+deactivate UI
+@enduml

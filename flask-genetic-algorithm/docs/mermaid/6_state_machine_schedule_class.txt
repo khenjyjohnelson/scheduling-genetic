@@ -1,0 +1,24 @@
+%%{init: {'state': {'curve': 'step'}}}%%
+stateDiagram-v2
+    %% State Machine Diagram for a Scheduled Class
+    [*] --> Unscheduled : Created in Form P3
+    
+    Unscheduled --> AssignedByGA : Generated Automatically
+    
+    state validation <<choice>>
+    AssignedByGA --> validation
+    
+    validation --> Conflicting : [Has Conflicts]
+    validation --> Perfect : [No Conflicts]
+    
+    Conflicting --> ManualAdjust : Drag & Drop
+    ManualAdjust --> Perfect : [Slot Valid]
+    ManualAdjust --> Conflicting : [Slot Invalid]
+    ManualAdjust --> Archived : Drop to Archive
+    
+    Archived --> ManualAdjust : Drag to Timetable
+    
+    Perfect --> SavedToDB : Apply & Save
+    Conflicting --> SavedToDB : Apply & Save (Warning)
+    
+    SavedToDB --> [*]

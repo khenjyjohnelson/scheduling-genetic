@@ -1,0 +1,51 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ActivityBackgroundColor #FFF2CC
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam ArrowColor #A80036
+skinparam BorderColor #A80036
+skinparam DefaultFontColor #000000
+skinparam roundcorner 5
+skinparam shadowing true
+skinparam linetype ortho
+
+title Proses Perhitungan Fitness (Sistem Penalti)
+
+start
+:<b>Mulai Hitung Fitness</b>\nSkor Awal (Sempurna) = 1000;
+
+repeat
+  :Ambil satu Gen (Kelas) dari Kromosom;
+  
+  if (Dosen mengajar 2 kelas di waktu & hari yang sama?) then (Ya)
+    :Skor = Skor - Penalti Bentrok Dosen;
+  else (Tidak)
+  endif
+  
+  if (Ruang dipakai 2 kelas di waktu & hari yang sama?) then (Ya)
+    :Skor = Skor - Penalti Bentrok Ruang;
+  else (Tidak)
+  endif
+  
+  if (Jumlah Mahasiswa > Kapasitas Ruang?) then (Ya)
+    :Skor = Skor - Penalti Kapasitas;
+  else (Tidak)
+  endif
+  
+  if (Kelas Praktikum tapi Ruang BUKAN Lab?) then (Ya)
+    :Skor = Skor - Penalti Fasilitas Lab;
+  else (Tidak)
+  endif
+
+repeat while (Masih ada Gen yang belum dicek?) is (Ya)
+->Tidak;
+
+if (Apakah Skor akhir == 1000?) then (Ya)
+  :<b>Jadwal Ideal!</b>\nTidak ada pelanggaran sama sekali;
+else (Tidak)
+  :<b>Jadwal Kurang Optimal</b>\nMasih ada jadwal yang bentrok;
+endif
+
+:Return Skor Fitness;
+stop
+@enduml

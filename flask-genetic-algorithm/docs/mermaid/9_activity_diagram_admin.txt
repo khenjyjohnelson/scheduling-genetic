@@ -1,0 +1,32 @@
+%%{init: {'state': {'curve': 'step'}}}%%
+stateDiagram-v2
+    %% Activity Diagram for Admin Workflow
+    [*] --> Login
+    
+    Login --> ValidateLogin
+    state ValidateLogin <<choice>>
+    ValidateLogin --> Login : [Invalid]
+    ValidateLogin --> Dashboard : [Valid]
+    
+    Dashboard --> SelectMenu
+    state SelectMenu <<choice>>
+    SelectMenu --> ManageMasterData : [Edit Lecturers/Rooms]
+    SelectMenu --> ImportData : [Upload Form P3]
+    SelectMenu --> SchedulingPage : [Data Ready]
+    
+    ManageMasterData --> SelectMenu
+    ImportData --> SelectMenu
+    
+    SchedulingPage --> Optimization
+    Optimization: Execute Genetic Algorithm
+    
+    Optimization --> Evaluate
+    
+    state Evaluate <<choice>>
+    
+    Evaluate --> ExpertAdjustment : [Needs Manual Fix]
+    ExpertAdjustment --> Evaluate
+    
+    Evaluate --> SaveSchedule : [Valid (Score 1000)]
+    
+    SaveSchedule --> [*]

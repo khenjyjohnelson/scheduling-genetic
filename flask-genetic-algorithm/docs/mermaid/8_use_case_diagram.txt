@@ -1,0 +1,27 @@
+%%{init: {'flowchart': {'curve': 'step'}}}%%
+flowchart LR
+    %% Use Case Diagram (Draw.io compatible)
+    admin(("Administrator\n(Biro Akademik)"))
+    pimpinan(("Pimpinan\nAkademik"))
+
+    subgraph System ["Academic Scheduling System"]
+        direction TB
+        UC1(["(Login & Authentication)"])
+        UC2(["(Manage Master Data)"])
+        UC3(["(Import Form P3)"])
+        UC4(["(Generate Auto Schedule)"])
+        UC5(["(Expert Adjustment - Drag & Drop)"])
+        UC6(["(Review & Print Schedule)"])
+    end
+
+    admin --- UC1
+    admin --- UC2
+    admin --- UC3
+    admin --- UC4
+
+    pimpinan --- UC1
+    pimpinan --- UC5
+    pimpinan --- UC6
+
+    UC4 -. "<<include>>" .-> UC2
+    UC4 -. "<<include>>" .-> UC3

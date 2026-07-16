@@ -1,0 +1,82 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #A80036
+skinparam BorderColor #A80036
+skinparam DefaultFontColor #000000
+skinparam ComponentBackgroundColor #FFF2CC
+skinparam NodeBackgroundColor #E2E2F0
+skinparam DatabaseBackgroundColor #FFF2CC
+skinparam UsecaseBackgroundColor #FFF2CC
+skinparam ClassBackgroundColor #FFF2CC
+skinparam ActivityBackgroundColor #FFF2CC
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam StateBackgroundColor #FFF2CC
+skinparam EntityBackgroundColor #FFF2CC
+skinparam ParticipantBackgroundColor #FFF2CC
+skinparam ActorBackgroundColor #FFF2CC
+skinparam roundcorner 5
+skinparam shadowing true
+skinparam linetype ortho
+
+entity SEMESTER {
+  * id : int <<PK>>
+  --
+  name : string
+  year : int
+  term : string
+  is_active : boolean
+}
+
+entity COURSE {
+  * id : int <<PK>>
+  --
+  code : string
+  name : string
+  sks : int
+}
+
+entity LECTURER {
+  * id : int <<PK>>
+  --
+  code : string
+  name : string
+  max_sks : int
+}
+
+entity ROOM {
+  * id : int <<PK>>
+  --
+  code : string
+  name : string
+  type : string
+  capacity : int
+}
+
+entity COURSE_OFFERING {
+  * id : int <<PK>>
+  --
+  id_semester : int <<FK>>
+  id_course : int <<FK>>
+  id_lecturer : int <<FK>>
+  section : string
+  enrolled_students : int
+}
+
+entity SCHEDULED_CLASS {
+  * id : int <<PK>>
+  --
+  id_semester : int <<FK>>
+  id_course_offering : int <<FK>>
+  id_room : int <<FK>>
+  day_of_week : int
+  start_allocation : int
+  end_allocation : int
+}
+
+SEMESTER ||--o{ COURSE_OFFERING
+SEMESTER ||--o{ SCHEDULED_CLASS
+COURSE ||--o{ COURSE_OFFERING
+LECTURER ||--o{ COURSE_OFFERING
+COURSE_OFFERING ||--o{ SCHEDULED_CLASS
+ROOM ||--o{ SCHEDULED_CLASS
+@enduml

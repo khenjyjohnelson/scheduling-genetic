@@ -1,0 +1,30 @@
+%%{init: {'state': {'curve': 'step'}}}%%
+stateDiagram-v2
+    %% Activity Diagram for Genetic Algorithm
+    [*] --> InitPopulation
+    
+    InitPopulation: Initialize Population (30 Chromosomes)
+    EvalFitness: Evaluate Fitness Score
+    
+    InitPopulation --> EvalFitness
+    
+    state condition <<choice>>
+    EvalFitness --> condition
+    
+    condition --> SaveBest : [Generations >= 150 OR Fitness == 1000]
+    condition --> Elitism : [Condition Not Met]
+    
+    Elitism: Save Top 5 Chromosomes
+    TournamentSelection: Tournament Selection (k=3)
+    Crossover: Single-point Crossover
+    Mutation: Random Mutation (Rate 0.12)
+    NewGeneration: Form New Generation
+    
+    Elitism --> TournamentSelection
+    TournamentSelection --> Crossover
+    Crossover --> Mutation
+    Mutation --> NewGeneration
+    NewGeneration --> EvalFitness
+    
+    SaveBest: Save Optimal Schedule
+    SaveBest --> [*]

@@ -1,0 +1,30 @@
+sequenceDiagram
+    %% Sequence Diagram for Generating Schedule
+    autonumber
+    actor Admin
+    participant UI as <<View>> Web Browser
+    participant Controller as <<Controller>> Flask API
+    participant GA as <<Service>> Genetic Algorithm
+    participant DB as <<Database>> MySQL
+
+    Admin->>UI: Click "Generate Schedule"
+    activate UI
+    UI->>Controller: POST /api/schedule/preview
+    activate Controller
+    
+    Controller->>DB: Load Course Offerings
+    activate DB
+    DB-->>Controller: Return Offerings Data
+    deactivate DB
+    
+    Controller->>GA: run_scheduling_ga()
+    activate GA
+    GA-->>Controller: Return Best Chromosome
+    deactivate GA
+    
+    Controller->>Controller: analyze_conflicts()
+    
+    Controller-->>UI: Response JSON (Schedule & Conflicts)
+    deactivate Controller
+    UI-->>Admin: Render Timetable UI
+    deactivate UI

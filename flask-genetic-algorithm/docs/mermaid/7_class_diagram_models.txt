@@ -1,0 +1,44 @@
+classDiagram
+    %% Class Diagram
+    class Semester {
+        +int id
+        +string name
+        +int year
+        +string term
+        +boolean is_active
+    }
+    class Course {
+        +int id
+        +string code
+        +string name
+        +int sks
+    }
+    class Lecturer {
+        +int id
+        +string code
+        +string name
+    }
+    class Room {
+        +int id
+        +string code
+        +int capacity
+    }
+    class CourseOffering {
+        +int id
+        +string section
+        +int enrolled_students
+    }
+    class ScheduledClass {
+        +int id
+        +int day_of_week
+        +int start_allocation
+        +int end_allocation
+        +boolean is_locked
+    }
+    
+    Semester "1" *-- "*" CourseOffering : contains
+    Semester "1" *-- "*" ScheduledClass : contains
+    Course "1" o-- "*" CourseOffering : mapped to
+    Lecturer "1" o-- "*" CourseOffering : taught by
+    CourseOffering "1" *-- "1" ScheduledClass : scheduled as
+    Room "1" o-- "*" ScheduledClass : allocated in

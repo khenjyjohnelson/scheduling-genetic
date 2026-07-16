@@ -1,0 +1,30 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #A80036
+skinparam BorderColor #A80036
+skinparam DefaultFontColor #000000
+skinparam ParticipantBackgroundColor #FFF2CC
+skinparam ActorBackgroundColor #FFF2CC
+skinparam roundcorner 5
+skinparam shadowing true
+
+autonumber
+
+actor Admin
+participant "Web Browser" as UI <<View>>
+participant "Flask API" as Controller <<Controller>>
+
+Admin -> UI: Drag class card to new slot
+activate UI
+UI -> UI: Update memory state (start_alloc, day)
+UI -> Controller: POST /api/schedule/validate
+activate Controller
+
+Controller -> Controller: Rebuild Chromosome
+Controller -> Controller: Recalculate Fitness & Conflicts
+
+Controller --> UI: Response JSON (Updated Conflicts)
+deactivate Controller
+UI --> Admin: Render Red/Green Highlights & Score
+deactivate UI
+@enduml

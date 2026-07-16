@@ -1,0 +1,90 @@
+# ----------------------------------------------------------------------
+# Operating System Files
+# ----------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ----------------------------------------------------------------------
+# IDEs and Editors
+# ----------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.bak
+.project
+.buildpath
+.settings/
+
+# ----------------------------------------------------------------------
+# CodeIgniter 3
+# ----------------------------------------------------------------------
+# Cache
+application/cache/*
+!application/cache/index.html
+!application/cache/.htaccess
+
+# Logs
+application/logs/*
+!application/logs/index.html
+
+# Environment configurations (if any local overrides)
+application/config/development/
+application/config/testing/
+
+# User Guide build files
+user_guide_src/build/*
+user_guide_src/cilexer/build/*
+user_guide_src/cilexer/dist/*
+user_guide_src/cilexer/cilexer.egg-info/*
+
+# ----------------------------------------------------------------------
+# PHP / Composer
+# ----------------------------------------------------------------------
+vendor/
+composer.lock
+
+# ----------------------------------------------------------------------
+# Python / Flask (for flask-genetic-algorithm)
+# ----------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+dist/
+eggs/
+.eggs/
+*.egg-info/
+*.egg
+.pytest_cache/
+.coverage
+htmlcov/
+instance/
+
+# ----------------------------------------------------------------------
+# Environment Variables
+# ----------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# ----------------------------------------------------------------------
+# Node / Frontend (if applicable)
+# ----------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*

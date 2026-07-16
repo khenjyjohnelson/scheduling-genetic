@@ -1,0 +1,42 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #A80036
+skinparam BorderColor #A80036
+skinparam DefaultFontColor #000000
+skinparam ComponentBackgroundColor #FFF2CC
+skinparam NodeBackgroundColor #E2E2F0
+skinparam DatabaseBackgroundColor #FFF2CC
+skinparam UsecaseBackgroundColor #FFF2CC
+skinparam ClassBackgroundColor #FFF2CC
+skinparam ActivityBackgroundColor #FFF2CC
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam StateBackgroundColor #FFF2CC
+skinparam EntityBackgroundColor #FFF2CC
+skinparam ParticipantBackgroundColor #FFF2CC
+skinparam ActorBackgroundColor #FFF2CC
+skinparam roundcorner 5
+skinparam shadowing true
+skinparam linetype ortho
+
+[*] --> Unscheduled : Created in Form P3
+
+Unscheduled --> AssignedByGA : Generated Automatically
+
+state validation_choice <<choice>>
+AssignedByGA --> validation_choice
+
+validation_choice --> Conflicting : [Has Conflicts]
+validation_choice --> Perfect : [No Conflicts]
+
+Conflicting --> ManualAdjust : Drag & Drop
+ManualAdjust --> Perfect : [Slot Valid]
+ManualAdjust --> Conflicting : [Slot Invalid]
+ManualAdjust --> Archived : Drop to Archive
+
+Archived --> ManualAdjust : Drag to Timetable
+
+Perfect --> SavedToDB : Apply & Save
+Conflicting --> SavedToDB : Apply & Save (Warning)
+
+SavedToDB --> [*]
+@enduml

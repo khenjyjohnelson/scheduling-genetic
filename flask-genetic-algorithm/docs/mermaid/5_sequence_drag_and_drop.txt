@@ -1,0 +1,20 @@
+sequenceDiagram
+    %% Sequence Diagram for Drag & Drop
+    autonumber
+    actor Admin
+    participant UI as <<View>> Web Browser
+    participant Controller as <<Controller>> Flask API
+
+    Admin->>UI: Drag class card to new slot
+    activate UI
+    UI->>UI: Update memory state (start_alloc, day)
+    UI->>Controller: POST /api/schedule/validate
+    activate Controller
+    
+    Controller->>Controller: Rebuild Chromosome
+    Controller->>Controller: Recalculate Fitness & Conflicts
+    
+    Controller-->>UI: Response JSON (Updated Conflicts)
+    deactivate Controller
+    UI-->>Admin: Render Red/Green Highlights & Score
+    deactivate UI

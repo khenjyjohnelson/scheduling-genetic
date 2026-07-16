@@ -1,0 +1,17 @@
+%%{init: {'flowchart': {'curve': 'step'}}}%%
+flowchart TD
+    %% Component Diagram
+    admin(("Academic Admin"))
+    
+    subgraph System ["Academic Scheduling System"]
+        UI["«Component»\nWeb Interface (UI)"]
+        API["«Component»\nREST API (Flask)"]
+        GA["«Component»\nGenetic Algorithm"]
+        DB[("«Database»\nMySQL")]
+    end
+    
+    admin -. "Access" .-> UI
+    UI -. "HTTP Request" .-> API
+    API -. "Invoke" .-> GA
+    GA -. "Read/Write" .-> DB
+    API -. "Read/Write" .-> DB

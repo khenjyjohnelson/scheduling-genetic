@@ -1,0 +1,54 @@
+@startuml
+skinparam BackgroundColor #FFFFFF
+skinparam ArrowColor #A80036
+skinparam BorderColor #A80036
+skinparam DefaultFontColor #000000
+skinparam ComponentBackgroundColor #FFF2CC
+skinparam NodeBackgroundColor #E2E2F0
+skinparam DatabaseBackgroundColor #FFF2CC
+skinparam UsecaseBackgroundColor #FFF2CC
+skinparam ClassBackgroundColor #FFF2CC
+skinparam ActivityBackgroundColor #FFF2CC
+skinparam ActivityDiamondBackgroundColor #FFF2CC
+skinparam StateBackgroundColor #FFF2CC
+skinparam EntityBackgroundColor #FFF2CC
+skinparam ParticipantBackgroundColor #FFF2CC
+skinparam ActorBackgroundColor #FFF2CC
+skinparam roundcorner 5
+skinparam shadowing true
+skinparam linetype ortho
+
+start
+
+:Login;
+if (Kredensial Valid?) then (Ya, Valid)
+  :Dashboard;
+else (Tidak, Salah)
+  :Login;
+  stop
+endif
+
+:Pilih Menu Utama;
+if (Menu Dipilih) then (Kelola Master Data)
+  :Input/Edit Dosen & Ruang;
+elseif (Menu Dipilih) then (Impor Data Form P3)
+  :Upload File P3;
+else (Halaman Penjadwalan)
+  :Data Siap untuk Penjadwalan;
+endif
+
+:Optimasi Jadwal (Execute Genetic Algorithm);
+
+repeat
+  :Evaluasi Jadwal;
+  if (Perlu Revisi Manual?) then (Ya)
+    :Expert Adjustment (Drag & Drop);
+  else (Tidak, Jadwal Valid)
+    :Simpan Jadwal;
+    break
+  endif
+repeat while (Masih Bentrok?) is (Ya)
+->Tidak;
+
+stop
+@enduml

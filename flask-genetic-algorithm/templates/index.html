@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizer Algoritma Genetika</title>
+    <meta name="description" content="Visualizer Algoritma Genetika interaktif untuk mengoptimalkan f(x) = -x² + 14x - 13 dengan parameter yang dapat dikonfigurasi dan grafik waktu nyata.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Animated background particles -->
+    <div class="bg-particles" id="bgParticles"></div>
+
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo-group">
+                <div class="dna-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <path d="M8 4C8 4 12 8 16 8C20 8 24 4 24 4" stroke="url(#grad1)" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M8 12C8 12 12 16 16 16C20 16 24 12 24 12" stroke="url(#grad1)" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M8 20C8 20 12 24 16 24C20 24 24 20 24 20" stroke="url(#grad1)" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M8 28C8 28 12 24 16 24C20 24 24 28 24 28" stroke="url(#grad2)" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M8 4V28" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+                        <path d="M24 4V28" stroke="url(#grad2)" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+                        <defs>
+                            <linearGradient id="grad1" x1="8" y1="4" x2="24" y2="28">
+                                <stop stop-color="#818cf8"/>
+                                <stop offset="1" stop-color="#c084fc"/>
+                            </linearGradient>
+                            <linearGradient id="grad2" x1="8" y1="4" x2="24" y2="28">
+                                <stop stop-color="#c084fc"/>
+                                <stop offset="1" stop-color="#f472b6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Algoritma Genetika</h1>
+                    <p class="subtitle">Visualizer Evolusi Interaktif</p>
+                </div>
+            </div>
+            </div>
+            <nav class="header-nav" style="display:flex; align-items:center; gap:16px;">
+                <a href="/" class="nav-link active">Tentang</a>
+                <a href="/scheduling" class="nav-link">Penjadwalan</a>
+                <button id="themeToggle" style="padding: 6px 12px; font-size:0.85rem; background:var(--border-glass); border:1px solid var(--border-glass); color:inherit; cursor:pointer; border-radius:8px; display:flex; align-items:center; gap:6px; transition:0.2s;">
+                    <span id="themeIcon">☀️</span> Mode Terang
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- About GA Section -->
+        <section class="about-ga glass-card" style="margin-bottom: 1.5rem; padding: 1.5rem;">
+            <h2 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem;">Bagaimana Sistem Penjadwalan Bekerja?</h2>
+            <p style="color: var(--text-secondary); line-height: 1.6; font-size: 0.95rem; margin-bottom: 1.25rem;">
+                Sistem ini menggunakan kecerdasan buatan untuk menyusun jadwal secara otomatis. Daripada menyusun satu per satu, sistem meniru cara kerja seleksi alam untuk menemukan kombinasi jadwal yang paling ideal tanpa bentrokan. Proses ini berlangsung dalam tiga tahap sederhana:
+            </p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="background: rgba(129, 140, 248, 0.05); padding: 1.25rem; border-radius: 12px; border: 1px solid rgba(129, 140, 248, 0.1);">
+                    <h4 style="color: var(--accent-indigo); margin-bottom: 0.5rem; font-size: 0.95rem;">1. Pembuatan Opsi Awal</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">Sistem membuat ratusan kemungkinan jadwal secara acak sebagai titik awal pencarian.</p>
+                </div>
+                <div style="background: rgba(192, 132, 252, 0.05); padding: 1.25rem; border-radius: 12px; border: 1px solid rgba(192, 132, 252, 0.1);">
+                    <h4 style="color: var(--accent-violet); margin-bottom: 0.5rem; font-size: 0.95rem;">2. Penilaian Kualitas</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">Setiap jadwal dinilai. Jadwal yang memiliki bentrokan mendapat nilai buruk, sedangkan yang rapi mendapat skor tinggi.</p>
+                </div>
+                <div style="background: rgba(244, 114, 182, 0.05); padding: 1.25rem; border-radius: 12px; border: 1px solid rgba(244, 114, 182, 0.1);">
+                    <h4 style="color: var(--accent-pink); margin-bottom: 0.5rem; font-size: 0.95rem;">3. Perbaikan Otomatis</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;">Jadwal-jadwal dengan nilai terbaik digabungkan untuk menciptakan variasi jadwal baru yang lebih sempurna pada putaran berikutnya.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Configuration Panel -->
+        <section class="config-panel glass-card" id="configPanel">
+            <div class="panel-header">
+                <h2>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 13a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M16.5 10a6.5 6.5 0 01-.8 3.1l1.8 1.8-1.4 1.4-1.8-1.8a6.5 6.5 0 01-8.6 0l-1.8 1.8-1.4-1.4 1.8-1.8A6.5 6.5 0 013.5 10a6.5 6.5 0 01.8-3.1L2.5 5.1l1.4-1.4 1.8 1.8a6.5 6.5 0 018.6 0l1.8-1.8 1.4 1.4-1.8 1.8a6.5 6.5 0 01.8 3.1z" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                    Konfigurasi
+                </h2>
+                <button class="btn-reset" onclick="resetDefaults()" title="Atur ulang ke bawaan">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M2 2v5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M3.05 10a6 6 0 105.16-8.42L2 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="config-grid">
+                <div class="config-group">
+                    <label for="populationSize">Jumlah Opsi (Populasi)</label>
+                    <div class="input-with-value">
+                        <input type="range" id="populationSize" min="4" max="50" value="6">
+                        <span class="range-value" id="populationSizeVal">6</span>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <label for="chromosomeLength">Kompleksitas Data (Bit)</label>
+                    <div class="input-with-value">
+                        <input type="range" id="chromosomeLength" min="2" max="8" value="4">
+                        <span class="range-value" id="chromosomeLengthVal">4</span>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <label for="generations">Putaran Pencarian</label>
+                    <div class="input-with-value">
+                        <input type="range" id="generations" min="5" max="100" value="20">
+                        <span class="range-value" id="generationsVal">20</span>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <label for="crossoverRate">Tingkat Penggabungan</label>
+                    <div class="input-with-value">
+                        <input type="range" id="crossoverRate" min="0" max="100" value="70">
+                        <span class="range-value" id="crossoverRateVal">0.70</span>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <label for="mutationRate">Tingkat Pengacakan</label>
+                    <div class="input-with-value">
+                        <input type="range" id="mutationRate" min="0" max="50" value="10">
+                        <span class="range-value" id="mutationRateVal">0.10</span>
+                    </div>
+                </div>
+
+                <div class="config-group">
+                    <label for="selectionMethod">Cara Memilih yang Terbaik</label>
+                    <select id="selectionMethod">
+                        <option value="tournament">Turnamen (Tournament Selection)</option>
+                    </select>
+                </div>
+
+                <div class="config-group">
+                    <label for="elitismCount">Opsi Terbaik Disimpan</label>
+                    <div class="input-with-value">
+                        <input type="range" id="elitismCount" min="0" max="10" value="2">
+                        <span class="range-value" id="elitismCountVal">2</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-run" id="runBtn" onclick="runGA()">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M6 4l12 6-12 6V4z" fill="currentColor"/>
+                </svg>
+                <span>Mulai Proses</span>
+            </button>
+        </section>
+
+        <!-- Results Section -->
+        <section class="results-section" id="resultsSection" style="display: none;">
+            <!-- Stats Cards -->
+            <div class="stats-row">
+                <div class="stat-card glass-card" id="statBestFitness">
+                    <div class="stat-icon best">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.27 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-label">Skor Kualitas Terbaik</span>
+                        <span class="stat-value" id="bestFitnessVal">-</span>
+                    </div>
+                </div>
+                <div class="stat-card glass-card" id="statBestX">
+                    <div class="stat-icon x-val">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-label">Hasil Terbaik (x)</span>
+                        <span class="stat-value" id="bestXVal">-</span>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon chromo">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <rect x="3" y="3" width="7" height="7" rx="1" fill="currentColor" opacity="0.7"/>
+                            <rect x="14" y="3" width="7" height="7" rx="1" fill="currentColor"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1" fill="currentColor"/>
+                            <rect x="14" y="14" width="7" height="7" rx="1" fill="currentColor" opacity="0.7"/>
+                        </svg>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-label">Pola Terbaik</span>
+                        <span class="stat-value mono" id="bestChromoVal">-</span>
+                    </div>
+                </div>
+                <div class="stat-card glass-card">
+                    <div class="stat-icon gen">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-label">Selesai Pada Putaran</span>
+                        <span class="stat-value" id="convergedAtVal">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fitness Chart -->
+            <div class="chart-card glass-card">
+                <h3>Peningkatan Kualitas Tiap Putaran</h3>
+                <div class="chart-container">
+                    <canvas id="fitnessChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Function Plot & Population Distribution -->
+            <div class="two-col">
+                <div class="chart-card glass-card">
+                    <h3>Grafik Simulasi</h3>
+                    <div class="chart-container">
+                        <canvas id="functionChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card glass-card">
+                    <h3>Distribusi Hasil Akhir</h3>
+                    <div class="chart-container">
+                        <canvas id="populationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generation Table -->
+            <div class="table-card glass-card">
+                <h3>Riwayat Pencarian</h3>
+                <div class="table-wrapper">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Putaran</th>
+                                <th>Pola Terbaik</th>
+                                <th>x</th>
+                                <th>Skor Kualitas</th>
+                                <th>Rata-rata Skor</th>
+                                <th>Skor Terburuk</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Empty State -->
+        <section class="empty-state" id="emptyState">
+            <div class="empty-illustration">
+                <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="60" r="50" stroke="url(#emptyGrad)" stroke-width="2" stroke-dasharray="8 4" opacity="0.4"/>
+                    <path d="M40 50C40 50 48 60 60 60C72 60 80 50 80 50" stroke="url(#emptyGrad)" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M40 70C40 70 48 80 60 80C72 80 80 70 80 70" stroke="url(#emptyGrad)" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M40 30C40 30 48 40 60 40C72 40 80 30 80 30" stroke="url(#emptyGrad)" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="40" cy="50" r="4" fill="#818cf8"/>
+                    <circle cx="80" cy="50" r="4" fill="#c084fc"/>
+                    <circle cx="60" cy="60" r="4" fill="#f472b6"/>
+                    <circle cx="40" cy="70" r="4" fill="#818cf8"/>
+                    <circle cx="80" cy="70" r="4" fill="#c084fc"/>
+                    <defs>
+                        <linearGradient id="emptyGrad" x1="30" y1="20" x2="90" y2="100">
+                            <stop stop-color="#818cf8"/>
+                            <stop offset="1" stop-color="#f472b6"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <h2>Sistem Siap Digunakan</h2>
+            <p>Konfigurasikan parameter di atas dan klik <strong>Mulai Proses</strong> untuk melihat cara kerjanya.</p>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <p>Visualizer Algoritma Genetika &middot; Memaksimalkan f(x) = -x² + 14x - 13 &middot; Optimal: x=7, f(7)=36</p>
+        <button id="themeToggle" class="theme-toggle">☀️ Mode Terang</button>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        let currentTheme = localStorage.getItem('theme') || 'dark';
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            if (theme === 'light') {
+                themeToggle.innerHTML = '<span>🌙</span> Mode Gelap';
+            } else {
+                themeToggle.innerHTML = '<span>☀️</span> Mode Terang';
+            }
+            localStorage.setItem('theme', theme);
+        }
+
+        applyTheme(currentTheme);
+
+        themeToggle.addEventListener('click', () => {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            applyTheme(currentTheme);
+        });
+    </script>
+</body>
+</html>

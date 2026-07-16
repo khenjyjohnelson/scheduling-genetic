@@ -1,0 +1,52 @@
+erDiagram
+    %% Entity Relationship Diagram
+    SEMESTER {
+        int id PK
+        string name
+        int year
+        string term
+        boolean is_active
+    }
+    COURSE {
+        int id PK
+        string code
+        string name
+        int sks
+    }
+    LECTURER {
+        int id PK
+        string code
+        string name
+        int max_sks
+    }
+    ROOM {
+        int id PK
+        string code
+        string name
+        string type
+        int capacity
+    }
+    COURSE_OFFERING {
+        int id PK
+        int id_semester FK
+        int id_course FK
+        int id_lecturer FK
+        string section
+        int enrolled_students
+    }
+    SCHEDULED_CLASS {
+        int id PK
+        int id_semester FK
+        int id_course_offering FK
+        int id_room FK
+        int day_of_week
+        int start_allocation
+        int end_allocation
+    }
+
+    SEMESTER ||--o{ COURSE_OFFERING : "has"
+    SEMESTER ||--o{ SCHEDULED_CLASS : "has"
+    COURSE ||--o{ COURSE_OFFERING : "offered as"
+    LECTURER ||--o{ COURSE_OFFERING : "teaches"
+    COURSE_OFFERING ||--o{ SCHEDULED_CLASS : "scheduled as"
+    ROOM ||--o{ SCHEDULED_CLASS : "allocated in"
