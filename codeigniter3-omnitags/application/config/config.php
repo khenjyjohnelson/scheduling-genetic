@@ -23,7 +23,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 | a PHP script and you can easily do that on your own.
 |
 */
-$config['base_url'] = 'http://localhost:8888/others/omnitags/codeigniter3-omnitags/';
+$config['base_url'] = 'http://localhost:8888/me/scheduling-genetic/codeigniter3-omnitags/';
 // $config['base_url'] = 'https://troublesomely-ductless-merna.ngrok-free.dev/others/omnitags/codeigniter3-omnitags/';
 
 /*
