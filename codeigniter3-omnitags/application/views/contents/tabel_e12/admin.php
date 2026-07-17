@@ -1,7 +1,7 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="http://localhost:5001/static/style.css">
-<link rel="stylesheet" href="http://localhost:5001/static/scheduling.css">
+<link rel="stylesheet" href="http://127.0.0.1:5001/static/style.css">
+<link rel="stylesheet" href="http://127.0.0.1:5001/static/scheduling.css">
 
 <div class="row mb-2 align-items-center">
   <div class="col-md-9 d-flex align-items-center">
@@ -61,8 +61,7 @@
                         <option value="">— Pilih Batch —</option>
                     </select>
                     <!-- Import Button -->
-                    <input type="file" id="p3FileInput" accept=".xlsx, .xls" style="display:none;" />
-                    <button id="importP3Btn" class="btn" style="padding: 6px 12px; font-size: 13px; background: rgba(129, 140, 248, 0.15); border: 1px solid rgba(129, 140, 248, 0.3); color: #c7d2fe; border-radius: 6px; cursor: pointer; white-space: nowrap; margin-left: 4px;">
+                    <button type="button" class="btn" data-toggle="modal" data-target="#import" style="padding: 6px 12px; font-size: 13px; background: rgba(129, 140, 248, 0.15); border: 1px solid rgba(129, 140, 248, 0.3); color: #c7d2fe; border-radius: 6px; cursor: pointer; white-space: nowrap; margin-left: 4px;">
                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="margin-right: 4px; vertical-align: text-bottom;">
                             <path d="M7 1v8M4 6l3-3 3 3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
@@ -459,7 +458,7 @@
 }
 
 </style>
-<script src="http://localhost:5001/static/scheduling.js?v=3"></script>
+<script src="http://127.0.0.1:5001/static/scheduling.js?v=3"></script>
 <script>
 
     const themeToggle = document.getElementById('themeToggle');
@@ -482,45 +481,8 @@
         applyTheme(currentTheme);
     });
 
-    // P3 Import Logic
-    const importP3Btn = document.getElementById('importP3Btn');
-    const p3FileInput = document.getElementById('p3FileInput');
-    if (importP3Btn && p3FileInput) {
-        importP3Btn.addEventListener('click', () => {
-            p3FileInput.click();
-        });
 
-        p3FileInput.addEventListener('change', async (e) => {
-            if (!e.target.files.length) return;
-            const file = e.target.files[0];
-            const formData = new FormData();
-            formData.append('file', file);
-            
-            importP3Btn.innerText = "Mengimpor...";
-            importP3Btn.disabled = true;
-
-            try {
-                const res = await fetch('http://localhost:5001/api/form-p3/import', {
-                    method: 'POST',
-                    body: formData
-                });
-                const data = await res.json();
-                if (data.status === 'success') {
-                    alert(data.message + "\nBaris diabaikan: " + data.skipped);
-                    if (typeof loadBatches === 'function') loadBatches();
-                    else location.reload();
-                } else {
-                    alert("Error: " + data.message);
-                }
-            } catch (err) {
-                alert("Gagal mengimpor file.");
-                console.error(err);
-            } finally {
-                importP3Btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="margin-right: 4px; vertical-align: text-bottom;"><path d="M7 1v8M4 6l3-3 3 3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Import';
-                importP3Btn.disabled = false;
-                p3FileInput.value = ''; // reset
-            }
-        });
-    }
 
 </script>
+
+<?= modal_import('ImportController/form_p3', 'Import Form P3') ?>

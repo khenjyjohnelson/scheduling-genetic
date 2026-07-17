@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Spreadsheet_lib {
 
-    private $fastapi_url = 'http://localhost:5001/api/excel/generic';
+    private $fastapi_url = 'http://127.0.0.1:5001/api/excel/generic';
 
     public function __construct() {
         // Flask Backend will handle Excel Import/Export

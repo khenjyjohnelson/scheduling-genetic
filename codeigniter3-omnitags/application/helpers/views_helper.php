@@ -27,10 +27,10 @@ if (!function_exists('set_security_headers')) {
 
         $headers = [
             "Content-Security-Policy: default-src 'self' data:; " .
-            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://localhost:5001; " .
-            "style-src 'self' https://cdnjs.cloudflare.com 'unsafe-inline' http://localhost:5001; " .
-            "connect-src 'self' https://newsapi.org http://localhost:5001; " .
-            "frame-src 'self' http://localhost:5001;",
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com http://localhost:5001 http://127.0.0.1:5001; " .
+            "style-src 'self' https://cdnjs.cloudflare.com 'unsafe-inline' http://localhost:5001 http://127.0.0.1:5001; " .
+            "connect-src 'self' https://newsapi.org http://localhost:5001 http://127.0.0.1:5001; " .
+            "frame-src 'self' http://localhost:5001 http://127.0.0.1:5001;",
             "Strict-Transport-Security: max-age=31536000; includeSubDomains",
             "X-Frame-Options: SAMEORIGIN",
             "X-Content-Type-Options: nosniff",

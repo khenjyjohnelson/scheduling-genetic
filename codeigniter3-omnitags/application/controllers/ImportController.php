@@ -213,101 +213,33 @@ class ImportController extends OmnitagsController
         $this->session_3();
 
         if (isset($_FILES['excel_file']['name'])) {
-            $mode = $this->input->post('import_mode');
-            if ($mode === 'replace') {
-                $this->db->empty_table($this->aliases['tabel_e12']);
-                // Note: We don't empty E9 and E11 because they might contain other data,
-                // but for a true replace we might clear them or just let them build up.
-            }
-
             $path = $_FILES['excel_file']['tmp_name'];
-            $data = $this->spreadsheet_lib->readExcel($path);
-
-            // Fetch the first active semester
-            $semester = $this->db->order_by('id', 'DESC')->get($this->aliases['tabel_e8'])->row();
-            $id_semester = $semester ? $semester->id : '08001';
-
-            // Form P3 header is at row 5, data starts at row 6.
-            // In $data, if 1-indexed, data might start at index 6.
-            for ($i = 6; $i <= count($data); $i++) {
-                if (!isset($data[$i])) continue;
-                
-                $kode_mk = trim($data[$i]['B'] ?? '');
-                $nama_mk = trim($data[$i]['C'] ?? '');
-                $sks = (int)($data[$i]['D'] ?? 0);
-                $kelas_paralel = trim($data[$i]['E'] ?? '');
-                $dosen = trim($data[$i]['F'] ?? '');
-
-                if (empty($kode_mk) || empty($nama_mk)) continue;
-
-                // 1. Check or Create Course (Tabel E11)
-                $course_id = '';
-                $course_q = $this->db->where($this->aliases['tabel_e11_field2'], $kode_mk)->get($this->aliases['tabel_e11']);
-                if ($course_q->num_rows() > 0) {
-                    $course_id = $course_q->row()->id;
+            $filename = $_FILES['excel_file']['name'];
+            
+            $ch = curl_init();
+            $cfile = new CURLFile($path, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', $filename);
+            $data = array('file' => $cfile);
+            
+            curl_setopt($ch, CURLOPT_URL, 'http://127.0.0.1:5001/api/form-p3/import');
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            
+            $response = curl_exec($ch);
+            
+            if (curl_errno($ch)) {
+                $error_msg = curl_error($ch);
+                $this->session->set_flashdata('pesan', '<div class="alert alert-danger" role="alert">Import failed: Flask backend is offline (' . $error_msg . ')</div>');
+            } else {
+                $result = json_decode($response, true);
+                if (isset($result['status']) && $result['status'] === 'success') {
+                    $skipped = isset($result['skipped']) ? $result['skipped'] : 0;
+                    $this->session->set_flashdata('pesan', $result['message'] . " (Baris diabaikan: " . $skipped . ")");
                 } else {
-                    $course_id = $this->add_code('tabel_e11', 'id', 5, '11');
-                    $is_lab = (stripos($nama_mk, 'Praktikum') !== false || stripos($nama_mk, 'Pemrograman') !== false || stripos($nama_mk, 'Komputer') !== false) ? 1 : 0;
-                    $this->tl_e11->insert_e11([
-                        'id' => $course_id,
-                        $this->aliases['tabel_e11_field2'] => $kode_mk,
-                        $this->aliases['tabel_e11_field3'] => $nama_mk,
-                        $this->aliases['tabel_e11_field6'] => '15001', // Default Prodi
-                        $this->aliases['tabel_e11_field7'] => '14001', // Default Jurusan
-                        $this->aliases['tabel_e11_field4'] => $sks,
-                        $this->aliases['tabel_e11_field5'] => $is_lab,
-                        'created_at' => date("Y-m-d H:i:s"),
-                        'updated_at' => date("Y-m-d H:i:s"),
-                        'updated_by' => userdata('id')
-                    ]);
-                }
-
-                // 2. Check or Create Lecturer (Tabel E9)
-                        $lecturer_id = '';
-                        if (!empty($dosen)) {
-                            $lect_q = $this->db->where($this->aliases['tabel_e9_field3'], $dosen)->get($this->aliases['tabel_e9']);
-                            if ($lect_q->num_rows() > 0) {
-                                $lecturer_id = $lect_q->row()->id;
-                            } else {
-                                $lecturer_id = $this->add_code($this->aliases['tabel_e9'], 'id', 5, '09');
-                                $dummy_nidn = 'NEW-' . time() . rand(100, 999);
-                                $this->db->insert($this->aliases['tabel_e9'], [
-                                    'id' => $lecturer_id,
-                                    $this->aliases['tabel_e9_field2'] => $dummy_nidn,
-                            $this->aliases['tabel_e9_field3'] => $dosen,
-                            $this->aliases['tabel_e9_field4'] => strtolower(str_replace(' ', '', $dosen)) . '@uvers.ac.id',
-                            $this->aliases['tabel_e9_field5'] => 40, // Default max allocations
-                            'created_at' => date("Y-m-d H:i:s"),
-                            'updated_at' => date("Y-m-d H:i:s"),
-                            'updated_by' => userdata('id')
-                        ]);
-                    }
-                }
-
-                // 3. Create Course Offering (Tabel E12)
-                if (!empty($course_id) && !empty($lecturer_id)) {
-                    // Split sections if comma separated
-                            $sections = array_map('trim', explode(',', $kelas_paralel));
-                            foreach ($sections as $sec) {
-                                if (empty($sec)) continue;
-                                $sec = mb_substr($sec, 0, 10);
-                                
-                                $e12_id = $this->add_code($this->aliases['tabel_e12'], 'id', 5, '12');
-                        $this->db->insert($this->aliases['tabel_e12'], [
-                            'id' => $e12_id,
-                            $this->aliases['tabel_e12_field2'] => $id_semester,
-                            $this->aliases['tabel_e12_field3'] => $course_id,
-                            $this->aliases['tabel_e12_field4'] => $lecturer_id,
-                            $this->aliases['tabel_e12_field5'] => $sec,
-                            $this->aliases['tabel_e12_field6'] => 40, // Default enrolled students
-                            'created_at' => date("Y-m-d H:i:s"),
-                            'updated_at' => date("Y-m-d H:i:s"),
-                            'updated_by' => userdata('id')
-                        ]);
-                    }
+                    $err = isset($result['message']) ? $result['message'] : 'Unknown error';
+                    $this->session->set_flashdata('pesan', '<div class="alert alert-danger" role="alert">Error: ' . $err . '</div>');
                 }
             }
-            $this->session->set_flashdata('pesan', 'Form P3 berhasil di-import dan diterjemahkan!');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
