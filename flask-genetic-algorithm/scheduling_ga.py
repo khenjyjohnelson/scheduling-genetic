@@ -177,29 +177,43 @@ def _auto_split_enrollment(offerings):
 
 def _compute_sks_fairness(offerings, all_sections):
     """
-    Check SKS totals per student group (parent + child).
-    Returns list of recommendation strings for sections not at 20 SKS.
-    Semester 7+ sections are excluded (flexible SKS).
+    Check SKS totals per actual student cohort (e.g. 1SI.1, 1SI.2, 3TIF-IE, etc.).
+    Correctly accounts for:
+      - Child sections inheriting parent section SKS (e.g. 1SI.1 gets 1SI courses)
+      - Multi-group sections (e.g. "1SI, 1TIF, 1TPL") adding SKS to each referenced section
+    Only reports warnings if a concrete student cohort's total SKS differs significantly from target (20 SKS).
     """
-    from collections import defaultdict
-
-    # Build: for each child section, what total SKS do students get?
-    # A student in 1SI.1 takes: all 1SI courses + all 1SI.1 courses
-    section_sks = defaultdict(int)
-    for o in offerings:
-        sec = _extract_group(o.section)
-        if sec == "-":
+    # Extract all single section tokens from all_sections (splitting commas)
+    individual_sections = set()
+    for sec in all_sections:
+        if not sec or sec == "-":
             continue
-        section_sks[sec] += _sks_to_sessions(o.course.sks) * 2  # convert back to SKS
+        for part in sec.split(','):
+            p = part.strip()
+            if p and p != "-":
+                individual_sections.add(p)
 
-    # For child sections, add parent's SKS
+    # Find leaf cohorts (sections that are NOT a parent to any other section in individual_sections)
+    leaf_cohorts = set()
+    for sec in individual_sections:
+        has_children = False
+        for s in individual_sections:
+            if s != sec:
+                for sep in ['.', '-']:
+                    if s.startswith(sec + sep):
+                        has_children = True
+                        break
+                if has_children:
+                    break
+        if not has_children:
+            leaf_cohorts.add(sec)
+
     recommendations = []
-    processed = set()
-
-    for sec in sorted(all_sections):
-        # Skip semester 7+ (starts with 7, 8, 9, etc.)
+    
+    for cohort in sorted(leaf_cohorts):
+        # Skip semester 7+ (flexible SKS)
         semester_num = ""
-        for ch in sec:
+        for ch in cohort:
             if ch.isdigit():
                 semester_num += ch
             else:
@@ -207,35 +221,42 @@ def _compute_sks_fairness(offerings, all_sections):
         if semester_num and int(semester_num) >= 7:
             continue
 
-        # Determine total SKS for this section's students
-        parent = None
+        # Find matching ancestor section tokens for this cohort
+        # E.g. for "1SI.1", ancestors = {"1SI.1", "1SI"}
+        matching_tokens = {cohort}
         for sep in ['.', '-']:
-            if sep in sec:
-                candidate = sec.rsplit(sep, 1)[0]
-                if candidate in all_sections:
-                    parent = candidate
-                break
+            if sep in cohort:
+                parent = cohort.rsplit(sep, 1)[0]
+                matching_tokens.add(parent)
 
-        if parent:
-            total_sks = section_sks.get(parent, 0) + section_sks.get(sec, 0)
-            label = sec
-        else:
-            # Parent or standalone — check if it has children
-            children = [s for s in all_sections if any(s.startswith(sec + sep) for sep in ['.', '-']) and s != sec]
-            if children:
-                continue  # Will be reported via children
-            total_sks = section_sks.get(sec, 0)
-            label = sec
+        # Sum SKS for all offerings that match any ancestor of this cohort
+        total_sks = 0
+        for o in offerings:
+            sec_str = _extract_group(o.section)
+            if sec_str == "-":
+                continue
+            
+            offering_sections = [s.strip() for s in sec_str.split(',')]
+            applies = False
+            for os in offering_sections:
+                if os in matching_tokens:
+                    applies = True
+                    break
+                for sep in ['.', '-']:
+                    if cohort.startswith(os + sep):
+                        applies = True
+                        break
 
-        if label in processed:
-            continue
-        processed.add(label)
+            if applies:
+                course_sks = o.course.sks if (hasattr(o, 'course') and o.course) else 2
+                total_sks += course_sks
 
-        if total_sks != 20:
+        # Compare total SKS to target 20 SKS (report only significant deviations >= 3 SKS)
+        if total_sks > 0 and abs(total_sks - 20) >= 3:
             diff = total_sks - 20
             direction = "kelebihan" if diff > 0 else "kekurangan"
             recommendations.append(
-                f"Bagian {label}: total {total_sks} SKS ({direction} {abs(diff)} SKS dari target 20 SKS)"
+                f"Kelas {cohort}: total {total_sks} SKS ({direction} {abs(diff)} SKS dari target 20 SKS)"
             )
 
     return recommendations
@@ -1125,8 +1146,11 @@ def _analyze_conflicts(
     lecturers: List[Lecturer],
     locked_allocs: Dict,
     placeholder_lecturer_ids: Set[int],
-    room_map: Dict[int, Room]
+    room_map: Dict[int, Room],
+    all_sections: set = None,
 ) -> Tuple[Dict[int, List[str]], List[str]]:
+    if all_sections is None:
+        all_sections = set()
     conflicts_by_off = {}
     global_recs = set()
     
@@ -1206,14 +1230,16 @@ def _analyze_conflicts(
                     lecturer_usage[l_key] = off.id
                     
             if section and section != "-":
-                s_key = f"{section}_{key}"
-                if s_key in section_usage:
-                    conflicts_by_off.setdefault(off.id, []).append(f"Kelas Semester bentrok di {DAY_NAMES.get(day)}.")
-                    if section_usage[s_key] != -1:
-                        conflicts_by_off.setdefault(section_usage[s_key], []).append(f"Kelas Semester bentrok di {DAY_NAMES.get(day)}.")
-                    global_recs.add("Ada kelas dari Kelas Semester yang sama bertabrakan di hari yang sama.")
-                else:
-                    section_usage[s_key] = off.id
+                conflict_sections = _get_conflict_sections(section, all_sections)
+                for cs in conflict_sections:
+                    s_key = f"{cs}_{key}"
+                    if s_key in section_usage:
+                        conflicts_by_off.setdefault(off.id, []).append(f"Kelas Semester bentrok di {DAY_NAMES.get(day)}.")
+                        if section_usage[s_key] != -1:
+                            conflicts_by_off.setdefault(section_usage[s_key], []).append(f"Kelas Semester bentrok di {DAY_NAMES.get(day)}.")
+                        global_recs.add("Ada kelas dari Kelas Semester yang sama bertabrakan di hari yang sama.")
+                for cs in conflict_sections:
+                    section_usage[f"{cs}_{key}"] = off.id
                     
         if not is_placeholder:
             dk = f"{lid}_{day}"
@@ -1233,12 +1259,6 @@ def _analyze_conflicts(
                 off = offerings[i]
                 if off.id_lecturer == lid and gene["day"] == day:
                     conflicts_by_off.setdefault(off.id, []).append(f"Beban mengajar harian melebihi batas ({used_slots}/{max_daily}).")
-    
-    for cg_key, days_set in course_group_days.items():
-        if len(days_set) > 1:
-            for off_id in course_group_offerings[cg_key]:
-                conflicts_by_off.setdefault(off_id, []).append(f"Kelas paralel tersebar di {len(days_set)} hari berbeda.")
-            global_recs.add("Usahakan kelas paralel untuk mata kuliah yang sama dijadwalkan pada hari yang sama.")
                     
     for off_id in conflicts_by_off:
         conflicts_by_off[off_id] = list(set(conflicts_by_off[off_id]))
@@ -1413,12 +1433,22 @@ def run_scheduling_ga(
             best_fitness = fitnesses[p]
             best_chromosome = [g.copy() for g in population[p]]
 
+    # Final repair pass to clear remaining conflicts if any
+    repair_conflicts(
+        best_chromosome, offerings, valid_rooms_map, rooms,
+        locked_allocs, placeholder_lecturer_ids,
+        max_repair_attempts=10, all_sections=all_sections,
+    )
+    best_fitness = calculate_fitness(
+        best_chromosome, offerings, lecturers, locked_allocs, placeholder_lecturer_ids, all_sections
+    )
+
     # Count conflicts in best chromosome (all 3 types)
     conflicts = _count_conflicts(best_chromosome, offerings, locked_allocs, placeholder_lecturer_ids, all_sections)
     
     # Detailed Conflict Analysis
     conflicts_by_off, global_recs = _analyze_conflicts(
-        best_chromosome, offerings, lecturers, locked_allocs, placeholder_lecturer_ids, room_map
+        best_chromosome, offerings, lecturers, locked_allocs, placeholder_lecturer_ids, room_map, all_sections=all_sections
     )
 
     # Add SKS fairness recommendations
@@ -1588,11 +1618,11 @@ def validate_schedule(
     room_map = {r.id: r for r in rooms}
     lecturer_map = {l.id: l for l in lecturers}
 
-    fitness = calculate_fitness(chromosome, offerings, lecturers, locked_allocs, placeholder_lecturer_ids)
-    conflicts = _count_conflicts(chromosome, offerings, locked_allocs, placeholder_lecturer_ids)
+    fitness = calculate_fitness(chromosome, offerings, lecturers, locked_allocs, placeholder_lecturer_ids, all_sections=all_sections)
+    conflicts = _count_conflicts(chromosome, offerings, locked_allocs, placeholder_lecturer_ids, all_sections=all_sections)
     
     conflicts_by_off, global_recs = _analyze_conflicts(
-        chromosome, offerings, lecturers, locked_allocs, placeholder_lecturer_ids, room_map
+        chromosome, offerings, lecturers, locked_allocs, placeholder_lecturer_ids, room_map, all_sections=all_sections
     )
 
     # Add SKS fairness recommendations

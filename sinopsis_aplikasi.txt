@@ -1,0 +1,77 @@
+================================================================================
+           SINOPSIS APLIKASI PENJADWALAN KULIAH OTOMATIS BERBASIS
+                       ALGORITMA GENETIKA (GA)
+================================================================================
+
+1. JUDUL SISTEM
+   Sistem Penjadwalan Perkuliahan Otomatis Berbasis Algoritma Genetika dengan
+   Arsitektur Hybrid CodeIgniter 3 dan Flask Python.
+
+2. ABSTRAK / RINGKASAN SINOPSIS
+   Penyusunan jadwal perkuliahan pada perguruan tinggi merupakan permasalahan
+   kombinatorik kompleks (NP-hard) yang melibatkan berbagai variabel dan batasan
+   (constraints), seperti alokasi ruangan, jam mengajar dosen, kelompok kelas
+   mahasiswa, serta tipe fasilitas kelas (laboratorium vs teori). Penyusunan
+   secara manual membutuhkan waktu yang lama dan berisiko tinggi menghasilkan
+   jadwal yang bentrok.
+
+   Aplikasi ini dikembangkan untuk mengotomatiskan dan mengoptimalkan proses
+   penjadwalan perkuliahan menggunakan Algoritma Genetika (Genetic Algorithm).
+   Sistem ini mengadopsi arsitektur hybrid yang memisahkan antara antarmuka
+   manajemen web berbasis PHP (CodeIgniter 3) dan mesin optimasi backend berbasis
+   Python (Flask). Dengan mengombinasikan inisialisasi Greedy-Random, seleksi
+   turnamen, crossover, mutasi adaptif, serta perbaikan konflik terarah (guided
+   conflict-directed repair), aplikasi ini mampu menghasilkan draf jadwal kuliah
+   yang akurat, optimal, dan bebas bentrok dalam waktu yang efisien.
+
+3. TEKNOLOGI & ARSITEKTUR SISTEM
+   a. Frontend & Portal Web Management:
+      - Framework: CodeIgniter 3 (PHP)
+      - Antarmuka: HTML5, CSS3, JavaScript (Vanilla JS), Bootstrap & Glassmorphism UI
+      - Fungsi: Pengelolaan data master (Mata Kuliah, Dosen, Ruangan, Kelas),
+        Import Data Excel (Form P3 Raw), serta Dashboard Penjadwalan Interaktif.
+
+   b. Backend Optimization Engine:
+      - Framework: Flask (Python 3) & SQLAlchemy ORM
+      - Mesin Komputasi: Algoritma Genetika kustom dengan optimasi Tuple Hash Key
+      - Fungsi: Inisialisasi populasi, kalkulasi fitness, pemrosesan evolusi,
+        deteksi bentrok real-time, dan perbaikan konflik otomatis.
+
+4. BATASAN PENJADWALAN (CONSTRAINTS)
+   a. Batasan Ketat (Hard Constraints - Wajib Dipenuhi):
+      1. Bebas Bentrok Ruangan: Tidak ada dua kelas atau lebih yang ditempatkan
+         pada ruangan dan slot waktu yang sama.
+      2. Bebas Bentrok Dosen: Dosen tidak dapat mengajar lebih dari satu kelas
+         pada slot waktu yang sama (kecuali dosen placeholder/MKU).
+      3. Bebas Bentrok Rombel/Kelas Semester: Kelompok mahasiswa yang sama
+         (termasuk hubungan parent-child seperti 1SI dan 1SI.1) tidak memiliki
+         jadwal kuliah yang bertabrakan pada slot waktu yang sama.
+
+   b. Batasan Fleksibel (Soft Constraints - Dioptimalkan):
+      1. Kesesuaian Tipe Ruangan: Kelas praktikum/komputer ditempatkan pada
+         ruangan Laboratorium, sedangkan kelas teori pada ruangan reguler.
+      2. Kesesuaian Kapasitas: Ruangan yang dipilih memiliki kapasitas kursi
+         yang mencukupi jumlah pendaftar mahasiswa.
+      3. Pembatasan Jam Mengajar Dosen: Beban mengajar harian dosen diatur agar
+         tidak melebihi batas maksimal harian.
+      4. Distribusi SKS Rombel: Alokasi total SKS harian dan mingguan per rombel
+         didistribusikan secara seimbang.
+
+5. FITUR-FITUR UNGGULAN APLIKASI
+   - Auto-Scheduling GA Engine: Penyusunan jadwal otomatis berbasis parameter
+     populasi, generasi, crossover rate, dan mutation rate.
+   - Import Form P3 Raw Excel: Fitur pengunggahan data penawaran mata kuliah dari
+     file Excel secara langsung.
+   - Penyesuaian Manual & Drag-and-Drop: Penyesuaian jadwal secara manual oleh
+     administrator melalui tampilan grid interaktif.
+   - Deteksi & Analisis Bentrok Real-Time: Evaluasi dan laporan potensi bentrok
+     beserta saran perbaikannya.
+   - Kontrol Restart & Sync Server: Fitur eksekusi ulang port dan mesin Flask (5001)
+     secara langsung dari portal admin PHP.
+
+6. MANFAAT DAN KESIMPULAN
+   Sistem Penjadwalan Perkuliahan ini berhasil meningkatkan efisiensi waktu
+   penyusunan jadwal dari beberapa hari menjadi hitungan menit, menghilangkan
+   risiko kesalahan manusia (human error), serta menghasilkan jadwal perkuliahan
+   yang optimal dan kondusif bagi civitas akademika.
+================================================================================

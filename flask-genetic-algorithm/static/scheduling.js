@@ -24,10 +24,59 @@ const ALLOC_LABELS = ['18.30–20.10', '20.20–22.00'];
 document.addEventListener('DOMContentLoaded', () => {
     loadSemesters();
     loadBatches();
-    document.getElementById('semesterSelect').addEventListener('change', onSemesterChange);
-    document.getElementById('batchSelect').addEventListener('change', onBatchChange);
-    document.getElementById('dataSourceSelect').addEventListener('change', onDataSourceChange);
+    document.getElementById('semesterSelect')?.addEventListener('change', onSemesterChange);
+    document.getElementById('batchSelect')?.addEventListener('change', onBatchChange);
+    document.getElementById('dataSourceSelect')?.addEventListener('change', onDataSourceChange);
+    document.getElementById('refreshFlaskBtn')?.addEventListener('click', refreshFlaskData);
 });
+
+// ============================================
+// REFRESH FLASK DATA & SERVER
+// ============================================
+async function refreshFlaskData() {
+    const refreshBtn = document.getElementById('refreshFlaskBtn');
+    if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.classList.add('btn-spinning');
+    }
+
+    try {
+        // Trigger Flask server process restart on port 5001 if endpoint is available
+        const restartUrl = (window.RESTART_FLASK_URL) 
+            ? window.RESTART_FLASK_URL 
+            : (!window.location.port || window.location.port !== '5001' 
+                ? `${window.location.origin}${window.location.pathname.split('index.php')[0]}index.php/restart_flask` 
+                : null);
+
+        if (restartUrl) {
+            await fetch(restartUrl).catch(err => console.log('Sent restart request to CI server:', err));
+            // Allow 1.5 seconds for Flask to finish restarting process
+            await new Promise(r => setTimeout(r, 1500));
+        }
+
+        await Promise.all([loadSemesters(), loadBatches()]);
+
+        const source = document.getElementById('dataSourceSelect')?.value || 'p3';
+        if (source === 'p3') {
+            const batchSelect = document.getElementById('batchSelect');
+            if (batchSelect && batchSelect.value) {
+                await onBatchChange();
+            }
+        } else {
+            const semesterSelect = document.getElementById('semesterSelect');
+            if (semesterSelect && semesterSelect.value) {
+                await onSemesterChange();
+            }
+        }
+    } catch (err) {
+        console.error('Failed to refresh/restart Flask server:', err);
+    } finally {
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.classList.remove('btn-spinning');
+        }
+    }
+}
 
 // ============================================
 // LOAD SEMESTERS
@@ -37,6 +86,10 @@ async function loadSemesters() {
         const res = await fetch('http://localhost:5001/api/semesters');
         const semesters = await res.json();
         const select = document.getElementById('semesterSelect');
+        if (!select) return;
+        const prevValue = select.value;
+
+        select.innerHTML = '<option value="">— Pilih Tahun Ajaran —</option>';
 
         semesters.forEach(s => {
             const opt = document.createElement('option');
@@ -44,6 +97,10 @@ async function loadSemesters() {
             opt.textContent = `${s.name}${s.is_active ? ' ✓' : ''}`;
             select.appendChild(opt);
         });
+
+        if (prevValue && Array.from(select.options).some(o => o.value === prevValue)) {
+            select.value = prevValue;
+        }
     } catch (err) {
         console.error('Failed to load semesters:', err);
     }
@@ -52,21 +109,46 @@ async function loadSemesters() {
 // ============================================
 // LOAD BATCHES (Form P3)
 // ============================================
+function formatBatchLabel(batchId, rowCount, index) {
+    if (!batchId) return batchId;
+    
+    const regex = /^(?:p3_|manual_)?(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})_[a-f0-9]+$/i;
+    const match = batchId.trim().match(regex);
+    
+    const countStr = (rowCount !== undefined && rowCount !== null) ? ` (${rowCount} baris)` : '';
+    const latestStr = (index === 0) ? ' ✨ Terbaru' : '';
+
+    if (match) {
+        const [_, y, m, d, hh, mm, ss] = match;
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const monthName = monthNames[parseInt(m, 10) - 1] || m;
+        const formattedDate = `${parseInt(d, 10)} ${monthName} ${y}, ${hh}:${mm}`;
+        return `${formattedDate} (ID: ${batchId})${countStr}${latestStr}`;
+    }
+    return `ID: ${batchId}${countStr}${latestStr}`;
+}
+
 async function loadBatches() {
     try {
         const res = await fetch('http://localhost:5001/api/form-p3/batches');
         const batches = await res.json();
         const select = document.getElementById('batchSelect');
+        if (!select) return;
+        const prevValue = select.value;
 
         // Clear existing options except placeholder
         select.innerHTML = '<option value="">— Pilih Batch —</option>';
 
-        batches.forEach(b => {
+        batches.forEach((b, idx) => {
             const opt = document.createElement('option');
             opt.value = b.batch_id;
-            opt.textContent = `${b.batch_id} (${b.row_count} baris)`;
+            opt.textContent = formatBatchLabel(b.batch_id, b.row_count, idx);
             select.appendChild(opt);
         });
+
+        if (prevValue && Array.from(select.options).some(o => o.value === prevValue)) {
+            select.value = prevValue;
+        }
     } catch (err) {
         console.error('Failed to load batches:', err);
     }

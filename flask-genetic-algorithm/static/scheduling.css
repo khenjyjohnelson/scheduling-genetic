@@ -566,3 +566,12 @@ th.sortable .sort-arrow {
 th.sortable:hover .sort-arrow {
     opacity: 1;
 }
+
+@keyframes spin-refresh {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.btn-spinning svg {
+    animation: spin-refresh 0.8s linear infinite;
+}

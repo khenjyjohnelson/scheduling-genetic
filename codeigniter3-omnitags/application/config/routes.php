@@ -16,6 +16,7 @@ $route['dashboard'] = 'WebController/dashboard';
 $route['dashboard/home'] = 'WebController/dashboard';
 $route['import/form_p3'] = 'ImportController/import_form_p3';
 $route['import/form_p3_raw'] = 'ImportController/form_p3_raw';
+$route['restart_flask'] = 'WebController/restart_flask';
 
 // Define routes dynamically based on JSON data
 $jsonData2 = file_get_contents(FCPATH . ('assets/json/app.postman_environment.json'));

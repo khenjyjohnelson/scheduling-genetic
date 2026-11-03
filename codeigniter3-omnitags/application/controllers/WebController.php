@@ -169,5 +169,32 @@ class WebController extends OmnitagsController
 
 		$this->load_page_error('', 'errors/404', $data1);
 	}
+
+	// Restart Flask Backend process on port 5001
+	public function restart_flask()
+	{
+		$this->declarew();
+
+		if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+			exec("for /f \"tokens=5\" %a in ('netstat -aon ^| findstr :5001 ^| findstr LISTENING') do taskkill /f /pid %a");
+		} else {
+			exec("lsof -ti:5001 | xargs kill -9 2>/dev/null");
+		}
+
+		sleep(1);
+
+		$flask_path = FCPATH . '../flask-genetic-algorithm';
+		$cmd = "cd " . escapeshellarg($flask_path) . " && venv/bin/python app.py > /dev/null 2>&1 &";
+		pclose(popen($cmd, "r"));
+
+		usleep(1500000);
+
+		header('Content-Type: application/json');
+		echo json_encode([
+			'status' => 'success',
+			'message' => 'Server Flask (port 5001) berhasil dijalankan ulang.'
+		]);
+		exit;
+	}
 }
  
